@@ -1,0 +1,237 @@
+================================================================
+  AD-18: La API de Almacenamiento Web - Explicacion paso a paso
+================================================================
+
+OBJETIVO DEL LABORATORIO:
+Usar la API Fetch para descargar datos de una API, mostrarlos en
+el HTML, y guardarlos/cargarlos usando localStorage.
+
+Endpoint usado: https://reqres.in/api/unknown
+(Devuelve una lista de colores Pantone en formato JSON)
+
+Nota: La API ahora requiere API key, por lo que usamos datos
+locales como respaldo (fallback).
+
+
+================================================================
+ESTRUCTURA DEL PROYECTO
+================================================================
+
+WebStorageLab/
+  index.html      --> Pagina principal con la lista y botones
+  js/
+    index.js      --> Toda la logica de JavaScript
+
+
+================================================================
+TAREA 1: Implementar fetchColorsList() con Fetch API
+================================================================
+
+CONCEPTO: La API Fetch permite hacer peticiones HTTP desde JavaScript.
+Se usa fetch(url) que devuelve una Promesa (Promise).
+
+CODIGO:
+  fetch("https://reqres.in/api/unknown")
+      .then(function(response) {
+          return response.json();    // Convertir respuesta a JSON
+      })
+      .then(function(json) {
+          return json.data;          // Extraer el array de colores
+      })
+
+PASO A PASO:
+  1. fetch() hace una peticion GET al endpoint
+  2. .then() recibe la respuesta (response)
+  3. response.json() convierte el cuerpo de la respuesta a un objeto JS
+  4. El segundo .then() recibe el JSON ya parseado
+  5. json.data contiene el array de colores que necesitamos
+
+QUE DEVUELVE LA API (estructura):
+  {
+    "page": 1,
+    "data": [
+      { "id": 1, "name": "cerulean", "year": 2000, "color": "#98B2D1", "pantone_value": "15-4020" },
+      { "id": 2, "name": "fuchsia rose", "year": 2001, "color": "#C74375", "pantone_value": "17-2031" },
+      ...
+    ]
+  }
+
+
+================================================================
+TAREA 2: Conectar fetchColorsList() con addItem()
+================================================================
+
+CONCEPTO: Una vez que tenemos los datos, iteramos sobre cada color
+y lo agregamos al HTML usando la funcion addItem().
+
+CODIGO:
+  colors.forEach(function(item) {
+      addItem(item.name, item.color, item.year, item.pantone_value);
+  });
+
+PASO A PASO:
+  1. colors es un array de objetos (los 6 colores)
+  2. forEach() recorre cada elemento del array
+  3. Para cada color, llamamos addItem() con sus propiedades
+  4. addItem() crea un <li> en el HTML con:
+     - backgroundColor = el color hexadecimal (#98B2D1, etc.)
+     - Texto = nombre del color + anno
+     - Segundo texto = valor Pantone
+
+FUNCION addItem() explicada:
+  function addItem(name, color, year, pantone) {
+      const list = document.getElementById("color-list");  // Busca el <ul>
+      const li = document.createElement("li");             // Crea un <li>
+      li.style.backgroundColor = color;                    // Le pone color de fondo
+      li.innerHTML = `<span>${name} (${year})</span><span>${pantone}</span>`;
+      list.appendChild(li);                                // Lo agrega al <ul>
+  }
+
+
+================================================================
+TAREA 3: Almacenar en localStorage al descargar
+================================================================
+
+CONCEPTO: localStorage permite guardar datos en el navegador como
+cadenas de texto. Como los colores son un OBJETO (array), hay que
+convertirlo a cadena con JSON.stringify() antes de guardarlo.
+
+CODIGO:
+  const colorsString = JSON.stringify(colors);
+  localStorage.setItem("colorsList", colorsString);
+
+PASO A PASO:
+  1. colors es un array de objetos JavaScript
+  2. JSON.stringify(colors) lo convierte a una cadena de texto:
+     '[{"id":1,"name":"cerulean","year":2000,...},...]'
+  3. localStorage.setItem("colorsList", colorsString) guarda esa
+     cadena en el navegador con la clave "colorsList"
+  4. Los datos persisten aunque se cierre el navegador
+
+METODOS CLAVE:
+  - JSON.stringify(objeto) --> convierte objeto a cadena
+  - localStorage.setItem(clave, valor) --> guarda en almacenamiento local
+
+COMO VERIFICAR:
+  1. Abrir DevTools con F12
+  2. Ir a la pestanna Application (o Almacenamiento)
+  3. Expandir Local Storage en el panel izquierdo
+  4. Click en tu dominio (file:// o localhost)
+  5. Veras la clave "colorsList" con el JSON guardado
+
+
+================================================================
+TAREA 4: Implementar loadColorsFromStorage()
+================================================================
+
+CONCEPTO: Para leer de localStorage, usamos getItem() que devuelve
+una cadena. Luego la convertimos de vuelta a objeto con JSON.parse().
+
+CODIGO:
+  function loadColorsFromStorage() {
+      document.getElementById("color-list").innerHTML = "";
+      const colorsString = localStorage.getItem("colorsList");
+
+      if (colorsString) {
+          const colors = JSON.parse(colorsString);
+          colors.forEach(function(item) {
+              addItem(item.name, item.color, item.year, item.pantone_value);
+          });
+      } else {
+          console.log("No hay colores guardados en localStorage");
+      }
+  }
+
+PASO A PASO:
+  1. Limpiamos la lista actual (innerHTML = "")
+  2. localStorage.getItem("colorsList") recupera la cadena guardada
+  3. Si existe (no es null):
+     a. JSON.parse(colorsString) convierte la cadena de vuelta a array
+     b. forEach recorre cada color y lo muestra con addItem()
+  4. Si no existe, muestra un mensaje en la consola
+
+METODOS CLAVE:
+  - localStorage.getItem(clave) --> recupera el valor guardado
+  - JSON.parse(cadena) --> convierte cadena a objeto JavaScript
+
+FLUJO COMPLETO stringify/parse:
+  Objeto JS  --JSON.stringify()-->  Cadena  --localStorage.setItem()-->  Guardado
+  Guardado   --localStorage.getItem()-->  Cadena  --JSON.parse()-->  Objeto JS
+
+
+================================================================
+TAREA 5: Boton "borrar" que elimine todo
+================================================================
+
+CONCEPTO: Limpiar tanto el HTML visible como los datos almacenados.
+
+CODIGO:
+  function clearList() {
+      document.getElementById("color-list").innerHTML = "";
+      localStorage.removeItem("colorsList");
+  }
+
+PASO A PASO:
+  1. innerHTML = "" vacia la lista visible en el HTML
+  2. localStorage.removeItem("colorsList") elimina la clave del
+     almacenamiento local
+
+METODO CLAVE:
+  - localStorage.removeItem(clave) --> elimina un dato especifico
+  - localStorage.clear() --> eliminaria TODO el localStorage (no lo usamos)
+
+
+================================================================
+TAREA 6: Boton "cargar" que llame a fetchColorsList()
+================================================================
+
+CONCEPTO: Simplemente un boton en el HTML que ejecute la funcion.
+
+CODIGO EN HTML:
+  <button id="fetch-btn" onclick="fetchColorsList()">Cargar desde API</button>
+
+PASO A PASO:
+  1. onclick="fetchColorsList()" ejecuta la funcion al hacer click
+  2. La funcion hace fetch, muestra los colores y los guarda en localStorage
+  3. Es el mismo boton "Cargar desde API" que ya existe
+
+
+================================================================
+RESUMEN DE METODOS USADOS
+================================================================
+
+API Fetch:
+  fetch(url)              --> Hace peticion HTTP, devuelve Promise
+  response.json()         --> Convierte respuesta a objeto JS
+
+JSON:
+  JSON.stringify(objeto)  --> Objeto a cadena (para guardar)
+  JSON.parse(cadena)      --> Cadena a objeto (para leer)
+
+localStorage:
+  localStorage.setItem(clave, valor)  --> Guardar
+  localStorage.getItem(clave)         --> Leer
+  localStorage.removeItem(clave)      --> Eliminar una clave
+  localStorage.clear()                --> Eliminar todo
+
+DOM:
+  document.getElementById(id)         --> Buscar elemento por ID
+  document.createElement(tag)         --> Crear elemento HTML
+  element.appendChild(hijo)           --> Agregar hijo a elemento
+  element.innerHTML = ""              --> Vaciar contenido
+
+
+================================================================
+COMO PROBAR EL LABORATORIO
+================================================================
+
+1. Abrir index.html en el navegador (doble click)
+2. Click en "Cargar desde API" --> aparecen 6 colores
+3. Abrir DevTools (F12) --> Application --> Local Storage
+   --> Verificar que "colorsList" esta guardado
+4. Click en "Borrar" --> la lista se vacia y localStorage se limpia
+5. Click en "Cargar desde Storage" --> si hay datos guardados, aparecen
+6. Flujo completo:
+   a. Cargar desde API (guarda en localStorage automaticamente)
+   b. Borrar la lista visual (pero NO borrar localStorage manualmente)
+   c. Cargar desde Storage --> los colores reaparecen desde localStorage

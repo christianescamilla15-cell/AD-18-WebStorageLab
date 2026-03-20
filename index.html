@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebStorageLab - AD-18</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        #color-list {
+            list-style: none;
+            padding: 0;
+        }
+        #color-list li {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .buttons {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            color: white;
+        }
+        #fetch-btn { background-color: #4F46E5; }
+        #load-btn { background-color: #10B981; }
+        #clear-btn { background-color: #EF4444; }
+        button:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+    <h1>Lista de Colores</h1>
+    <div class="buttons">
+        <button id="fetch-btn" onclick="fetchColorsList()">Cargar desde API</button>
+        <button id="load-btn" onclick="loadColorsFromStorage()">Cargar desde Storage</button>
+        <button id="clear-btn" onclick="clearList()">Borrar</button>
+    </div>
+    <ul id="color-list"></ul>
+
+    <script src="js/index.js"></script>
+</body>
+</html>
